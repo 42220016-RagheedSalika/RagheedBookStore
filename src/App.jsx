@@ -8,6 +8,8 @@ import Contact from './pages/Contact'
 import Books from './pages/Books'
 import BookDetail from './pages/BookDetail'
 import Cart from './pages/Cart'
+import Checkout from './pages/Checkout'
+import OrderConfirmation from './pages/OrderConfirmation'
 
 export default function App() {
   return (
@@ -22,6 +24,11 @@ export default function App() {
             <Route path="books" element={<Books />} />
             <Route path="books/:id" element={<BookDetail />} />
             <Route path="cart" element={<Cart />} />
+            <Route path="checkout" element={<Checkout />} />
+            <Route
+              path="order-confirmation/:orderId"
+              element={<OrderConfirmation />}
+            />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>

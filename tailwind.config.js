@@ -36,6 +36,15 @@ export default {
         'hero-grain':
           'radial-gradient(ellipse 80% 60% at 20% 20%, rgba(92, 132, 95, 0.2), transparent), radial-gradient(ellipse 70% 50% at 85% 10%, rgba(36, 48, 68, 0.08), transparent), linear-gradient(165deg, #f2f5f7 0%, #e8f0ea 50%, #dce8e0 100%)',
       },
+      keyframes: {
+        'fade-up': {
+          '0%': { opacity: '0', transform: 'translateY(12px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+      },
+      animation: {
+        'fade-up': 'fade-up 0.7s ease-out both',
+      },
     },
   },
   plugins: [],

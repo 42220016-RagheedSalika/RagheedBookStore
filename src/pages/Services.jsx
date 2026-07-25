@@ -1,19 +1,19 @@
 const services = [
   {
     title: 'Browse & search',
-    body: 'Filter the catalog by title, author, or category and open detailed book pages.',
+    body: 'Search by title or author, filter by category, and sort by price or rating.',
   },
   {
     title: 'Shopping cart',
-    body: 'Add books, update quantities, and review your subtotal before checkout.',
+    body: 'Add books with quantity controls, review shipping and tax, and edit your bag anytime.',
+  },
+  {
+    title: 'Demo checkout',
+    body: 'Enter shipping details, choose a payment method, and place a local demo order.',
   },
   {
     title: 'Responsive reading desk',
     body: 'Layouts adapt from phone to desktop so browsing stays comfortable anywhere.',
-  },
-  {
-    title: 'Curated categories',
-    body: 'Fiction, technology, lifestyle, and history titles to explore in Part 2 filters.',
   },
 ]
 
@@ -23,7 +23,7 @@ export default function Services() {
       <h1 className="section-title">Services & features</h1>
       <p className="section-lead">
         Everything you need for a front-end bookstore experience — discovery,
-        detail pages, and cart management.
+        detail pages, cart management, and checkout.
       </p>
 
       <ul className="mt-10 grid gap-8 sm:grid-cols-2">

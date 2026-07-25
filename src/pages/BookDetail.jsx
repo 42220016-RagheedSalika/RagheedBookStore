@@ -1,12 +1,22 @@
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { getBookById } from '../data/books'
+import { books, getBookById } from '../data/books'
 import { useCart } from '../context/CartContext'
 import BookCover from '../components/BookCover'
+import BookCard from '../components/BookCard'
+import QuantityStepper from '../components/QuantityStepper'
 
 export default function BookDetail() {
   const { id } = useParams()
   const book = getBookById(id)
   const { addToCart } = useCart()
+  const [quantity, setQuantity] = useState(1)
+  const [added, setAdded] = useState(false)
+
+  useEffect(() => {
+    setQuantity(1)
+    setAdded(false)
+  }, [id])
 
   if (!book) {
     return (
@@ -20,6 +30,16 @@ export default function BookDetail() {
         </Link>
       </div>
     )
+  }
+
+  const related = books
+    .filter((item) => item.category === book.category && item.id !== book.id)
+    .slice(0, 3)
+
+  const handleAdd = () => {
+    addToCart(book, quantity)
+    setAdded(true)
+    window.setTimeout(() => setAdded(false), 2000)
   }
 
   return (
@@ -47,25 +67,53 @@ export default function BookDetail() {
             {book.title}
           </h1>
           <p className="mt-2 text-lg text-ink-700/80">by {book.author}</p>
-          <p className="mt-4 text-sm text-ink-700/70">Rating {book.rating} / 5</p>
+          <p className="mt-4 text-sm text-ink-700/70">
+            ★ {book.rating.toFixed(1)} · {book.pages} pages ·{' '}
+            {book.inStock ? (
+              <span className="text-sage-700">In stock</span>
+            ) : (
+              <span className="text-copper-600">Out of stock</span>
+            )}
+          </p>
           <p className="mt-6 max-w-2xl text-ink-700/85">{book.description}</p>
           <p className="mt-6 font-display text-3xl font-semibold text-copper-600">
             ${book.price.toFixed(2)}
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={() => addToCart(book)}
-            >
-              Add to cart
-            </button>
-            <Link to="/cart" className="btn-secondary">
-              View cart
-            </Link>
-          </div>
+
+          {book.inStock && (
+            <div className="mt-6 flex flex-wrap items-center gap-4">
+              <QuantityStepper value={quantity} onChange={setQuantity} />
+              <button type="button" className="btn-primary" onClick={handleAdd}>
+                Add to cart
+              </button>
+              <Link to="/cart" className="btn-secondary">
+                View cart
+              </Link>
+            </div>
+          )}
+
+          {added && (
+            <p className="mt-3 text-sm font-medium text-sage-700" role="status">
+              Added {quantity} to your cart.
+            </p>
+          )}
         </div>
       </div>
+
+      {related.length > 0 && (
+        <section className="mt-16">
+          <h2 className="font-display text-2xl font-semibold text-ink-900">
+            More in {book.category}
+          </h2>
+          <ul className="mt-6 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {related.map((item) => (
+              <li key={item.id}>
+                <BookCard book={item} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   )
 }

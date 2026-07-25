@@ -1,62 +1,110 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { searchBooks } from '../data/books'
-import BookCover from '../components/BookCover'
+import { categories, filterBooks } from '../data/books'
+import BookCard from '../components/BookCard'
+
+const sortOptions = [
+  { value: 'featured', label: 'Featured' },
+  { value: 'title', label: 'Title A–Z' },
+  { value: 'price-asc', label: 'Price: low to high' },
+  { value: 'price-desc', label: 'Price: high to low' },
+  { value: 'rating', label: 'Top rated' },
+]
 
 export default function Books() {
   const [query, setQuery] = useState('')
-  const results = useMemo(() => searchBooks(query), [query])
+  const [category, setCategory] = useState('All')
+  const [sort, setSort] = useState('featured')
+
+  const results = useMemo(
+    () => filterBooks({ query, category, sort }),
+    [query, category, sort],
+  )
 
   return (
     <div className="page-shell">
       <h1 className="section-title">Browse books</h1>
       <p className="section-lead">
-        Search by title, author, or category. Open any book for details and add
-        it to your cart.
+        Search, filter by category, and sort the catalog. Add titles to your cart
+        or open a book for full details.
       </p>
 
-      <label className="mt-8 block max-w-xl">
-        <span className="sr-only">Search books</span>
-        <input
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search titles, authors, categories…"
-          className="w-full rounded-md border border-ink-900/15 bg-white px-4 py-3 text-ink-900 outline-none ring-sage-500 placeholder:text-ink-700/40 focus:ring-2"
-        />
-      </label>
+      <div className="mt-8 grid gap-4 lg:grid-cols-[1fr_auto_auto] lg:items-end">
+        <label className="block">
+          <span className="text-sm font-medium text-ink-800">Search</span>
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Titles, authors, categories…"
+            className="mt-1.5 w-full rounded-md border border-ink-900/15 bg-white px-4 py-2.5 text-ink-900 outline-none ring-sage-500 placeholder:text-ink-700/40 focus:ring-2"
+          />
+        </label>
 
-      <p className="mt-4 text-sm text-ink-700/70">
+        <label className="block">
+          <span className="text-sm font-medium text-ink-800">Sort</span>
+          <select
+            value={sort}
+            onChange={(event) => setSort(event.target.value)}
+            className="mt-1.5 w-full rounded-md border border-ink-900/15 bg-white px-3 py-2.5 text-ink-900 outline-none ring-sage-500 focus:ring-2 lg:min-w-[12rem]"
+          >
+            {sortOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <button
+          type="button"
+          className="btn-secondary h-[42px] self-end"
+          onClick={() => {
+            setQuery('')
+            setCategory('All')
+            setSort('featured')
+          }}
+        >
+          Reset
+        </button>
+      </div>
+
+      <div
+        className="mt-5 flex flex-wrap gap-2"
+        role="group"
+        aria-label="Filter by category"
+      >
+        {categories.map((name) => (
+          <button
+            key={name}
+            type="button"
+            onClick={() => setCategory(name)}
+            className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
+              category === name
+                ? 'bg-sage-600 text-white'
+                : 'bg-white text-ink-700 ring-1 ring-ink-900/10 hover:bg-mist-100'
+            }`}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+
+      <p className="mt-5 text-sm text-ink-700/70">
         Showing {results.length} book{results.length === 1 ? '' : 's'}
+        {category !== 'All' ? ` in ${category}` : ''}
       </p>
 
       <ul className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
         {results.map((book) => (
           <li key={book.id}>
-            <Link to={`/books/${book.id}`} className="group block">
-              <BookCover
-                title={book.title}
-                author={book.author}
-                color={book.coverColor}
-                className="max-w-[200px]"
-              />
-              <p className="mt-3 font-display text-xl font-semibold text-ink-900 group-hover:text-sage-700">
-                {book.title}
-              </p>
-              <p className="text-sm text-ink-700/70">
-                {book.author} · {book.category}
-              </p>
-              <p className="mt-1 font-semibold text-copper-600">
-                ${book.price.toFixed(2)}
-              </p>
-            </Link>
+            <BookCard book={book} />
           </li>
         ))}
       </ul>
 
       {results.length === 0 && (
         <p className="mt-10 text-ink-700/70">
-          No books matched “{query}”. Try another keyword.
+          No books matched your filters. Try another search or category.
         </p>
       )}
     </div>

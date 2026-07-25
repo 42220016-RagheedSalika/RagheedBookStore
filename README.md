@@ -2,16 +2,17 @@
 
 Frontend React application for browsing, searching, and purchasing books.
 
-> **Build plan:** This repo is developed in 3 commits/parts. Part 1 = project foundation (current). Parts 2–3 add full cart/checkout polish, deployment, and README screenshots.
+> **Build plan:** Developed in 3 parts. **Part 1** = foundation. **Part 2** = catalog filters, cart quantities, and checkout (current). **Part 3** = screenshots, deployment, and report polish.
 
 ## Project description
 
 **RagheedBookStore** is an online bookstore that lets users:
 
-- Browse a book catalog
-- Search by title, author, or category
+- Browse and search a book catalog
+- Filter by category and sort by price or rating
 - Open dynamic book detail pages
-- Add titles to a shopping cart
+- Manage cart quantities with shipping and tax
+- Complete a demo checkout and view an order confirmation
 
 Built as a Web Advanced Phase 1 coursework project using React and Tailwind CSS.
 
@@ -23,15 +24,18 @@ Built as a Web Advanced Phase 1 coursework project using React and Tailwind CSS.
 | `/about` | About |
 | `/services` | Services / Features |
 | `/contact` | Contact |
-| `/books` | Browse & search (catalog) |
+| `/books` | Browse, search, filter & sort |
 | `/books/:id` | Book detail (dynamic) |
 | `/cart` | Shopping cart |
+| `/checkout` | Checkout form |
+| `/order-confirmation/:orderId` | Order confirmation |
 
 ## Tech stack
 
 - React 18 + Vite
 - React Router
 - Tailwind CSS
+- Local storage for cart persistence
 
 ## Setup instructions
 
@@ -59,6 +63,10 @@ npm run preview
 ## Screenshots
 
 _Screenshots will be added in Part 3 after the UI is complete._
+
+## Repository
+
+https://github.com/42220016-RagheedSalika/RagheedBookStore
 
 ## Author
 
