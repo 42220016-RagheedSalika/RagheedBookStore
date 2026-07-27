@@ -38,10 +38,24 @@ export default function About() {
           </h2>
           <p className="mt-2">
             Developed by Ragheed Salika (GitHub:{' '}
-            <span className="font-medium text-ink-900">
-              42220016-RagheedSalika
-            </span>
-            ).
+            <a
+              className="font-medium text-sage-700 hover:text-sage-600"
+              href="https://github.com/42220016-RagheedSalika/RagheedBookStore"
+              target="_blank"
+              rel="noreferrer"
+            >
+              42220016-RagheedSalika/RagheedBookStore
+            </a>
+            ). Live demo on{' '}
+            <a
+              className="font-medium text-sage-700 hover:text-sage-600"
+              href="https://42220016-RagheedSalika.github.io/RagheedBookStore/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              GitHub Pages
+            </a>
+            .
           </p>
         </section>
       </div>

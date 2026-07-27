@@ -2,7 +2,8 @@
 
 Frontend React application for browsing, searching, and purchasing books.
 
-> **Build plan:** Developed in 3 parts. **Part 1** = foundation. **Part 2** = catalog filters, cart quantities, and checkout (current). **Part 3** = screenshots, deployment, and report polish.
+**Live demo:** https://42220016-RagheedSalika.github.io/RagheedBookStore/  
+**Repository:** https://github.com/42220016-RagheedSalika/RagheedBookStore
 
 ## Project description
 
@@ -15,6 +16,26 @@ Frontend React application for browsing, searching, and purchasing books.
 - Complete a demo checkout and view an order confirmation
 
 Built as a Web Advanced Phase 1 coursework project using React and Tailwind CSS.
+
+## Screenshots
+
+### Home
+![Home page](docs/screenshots/home.png)
+
+### Browse catalog
+![Browse books](docs/screenshots/books.png)
+
+### Book detail (dynamic page)
+![Book detail](docs/screenshots/book-detail.png)
+
+### Cart
+![Filled cart](docs/screenshots/cart-filled.png)
+
+### Checkout
+![Checkout](docs/screenshots/checkout.png)
+
+### Mobile home
+![Mobile home](docs/screenshots/home-mobile.png)
 
 ## Pages
 
@@ -36,6 +57,7 @@ Built as a Web Advanced Phase 1 coursework project using React and Tailwind CSS.
 - React Router
 - Tailwind CSS
 - Local storage for cart persistence
+- GitHub Pages for hosting
 
 ## Setup instructions
 
@@ -60,13 +82,26 @@ npm run build
 npm run preview
 ```
 
-## Screenshots
+### Build for GitHub Pages (local check)
 
-_Screenshots will be added in Part 3 after the UI is complete._
+```bash
+npm run build:pages
+npm run preview
+```
 
-## Repository
+## Deployment (GitHub Pages)
 
-https://github.com/42220016-RagheedSalika/RagheedBookStore
+This project deploys automatically with GitHub Actions on every push to `main`.
+
+1. Open the repo on GitHub → **Settings** → **Pages**
+2. Under **Build and deployment** → **Source**, choose **GitHub Actions**
+3. Push Part 3 (or run the workflow from the **Actions** tab)
+4. Site URL: https://42220016-RagheedSalika.github.io/RagheedBookStore/
+
+## Project report
+
+A coursework report draft is in [`docs/Project-Report.md`](docs/Project-Report.md).  
+Open it and **Print → Save as PDF** for the required PDF deliverable.
 
 ## Author
 
