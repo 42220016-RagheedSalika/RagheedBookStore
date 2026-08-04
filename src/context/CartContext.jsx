@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createOrder } from '../api/bookstore'
 
 const CartContext = createContext(null)
 const STORAGE_KEY = 'ragheed-bookstore-cart'
@@ -91,18 +92,15 @@ export function CartProvider({ children }) {
 
     const clearCart = () => setItems([])
 
-    const placeOrder = (customer) => {
-      const totals = calcTotals(items)
-      const order = {
-        id: `ORD-${Date.now().toString(36).toUpperCase()}`,
-        createdAt: new Date().toISOString(),
+    const placeOrder = async (customer) => {
+      const data = await createOrder({
         customer,
-        items: items.map((item) => ({ ...item })),
-        subtotal: totals.subtotal,
-        shipping: totals.shipping,
-        tax: totals.tax,
-        total: totals.total,
-      }
+        items: items.map((item) => ({
+          id: item.id,
+          quantity: item.quantity,
+        })),
+      })
+      const order = data.order
       setLastOrder(order)
       sessionStorage.setItem(ORDER_KEY, JSON.stringify(order))
       setItems([])
@@ -117,6 +115,7 @@ export function CartProvider({ children }) {
       clearCart,
       placeOrder,
       lastOrder,
+      setLastOrder,
       itemCount,
       subtotal,
       shipping,

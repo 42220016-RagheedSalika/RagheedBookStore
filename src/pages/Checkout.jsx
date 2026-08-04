@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
+import { useAuth } from '../context/AuthContext'
 
-const initialForm = {
+const emptyForm = {
   fullName: '',
   email: '',
   phone: '',
@@ -13,10 +14,21 @@ const initialForm = {
 
 export default function Checkout() {
   const navigate = useNavigate()
+  const { user } = useAuth()
   const { items, itemCount, subtotal, shipping, tax, total, placeOrder } =
     useCart()
-  const [form, setForm] = useState(initialForm)
+  const [form, setForm] = useState(emptyForm)
   const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+
+  useEffect(() => {
+    if (!user) return
+    setForm((current) => ({
+      ...current,
+      fullName: current.fullName || user.name || '',
+      email: current.email || user.email || '',
+    }))
+  }, [user])
 
   if (itemCount === 0) {
     return <Navigate to="/cart" replace />
@@ -27,22 +39,30 @@ export default function Checkout() {
     setForm((current) => ({ ...current, [name]: value }))
   }
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
     if (!form.fullName.trim() || !form.email.trim() || !form.address.trim()) {
       setError('Please fill in name, email, and address.')
       return
     }
     setError('')
-    const order = placeOrder(form)
-    navigate(`/order-confirmation/${order.id}`, { replace: true })
+    setSubmitting(true)
+    try {
+      const order = await placeOrder(form)
+      navigate(`/order-confirmation/${order.id}`, { replace: true })
+    } catch (err) {
+      setError(err.message || 'Could not place order.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
     <div className="page-shell max-w-4xl">
       <h1 className="section-title">Checkout</h1>
       <p className="section-lead">
-        Enter your details to place a demo order. No real payment is processed.
+        Enter your details to place an order. Totals are calculated and saved by
+        the Node.js API (no real payment is processed).
       </p>
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[1.2fr_0.8fr]">
@@ -134,8 +154,10 @@ export default function Checkout() {
           )}
 
           <div className="flex flex-wrap gap-3 pt-2">
-            <button type="submit" className="btn-primary">
-              Place order · ${total.toFixed(2)}
+            <button type="submit" className="btn-primary" disabled={submitting}>
+              {submitting
+                ? 'Placing order…'
+                : `Place order · $${total.toFixed(2)}`}
             </button>
             <Link to="/cart" className="btn-secondary">
               Back to cart

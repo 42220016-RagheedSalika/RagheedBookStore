@@ -1,19 +1,66 @@
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
+import { useAuth } from '../context/AuthContext'
+import { fetchOrderById } from '../api/bookstore'
 
 export default function OrderConfirmation() {
   const { orderId } = useParams()
-  const { lastOrder } = useCart()
+  const { lastOrder, setLastOrder } = useCart()
+  const { isAuthenticated } = useAuth()
+  const [order, setOrder] = useState(
+    lastOrder && lastOrder.id === orderId ? lastOrder : null,
+  )
+  const [loading, setLoading] = useState(!order)
+  const [error, setError] = useState('')
 
-  const order = lastOrder && lastOrder.id === orderId ? lastOrder : null
+  useEffect(() => {
+    if (order || !isAuthenticated) {
+      setLoading(false)
+      return undefined
+    }
+
+    let cancelled = false
+    async function load() {
+      setLoading(true)
+      setError('')
+      try {
+        const data = await fetchOrderById(orderId)
+        if (cancelled) return
+        setOrder(data.order)
+        setLastOrder(data.order)
+        sessionStorage.setItem(
+          'ragheed-bookstore-last-order',
+          JSON.stringify(data.order),
+        )
+      } catch (err) {
+        if (!cancelled) setError(err.message || 'Order not found.')
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+
+    load()
+    return () => {
+      cancelled = true
+    }
+  }, [order, orderId, isAuthenticated, setLastOrder])
+
+  if (loading) {
+    return (
+      <div className="page-shell max-w-xl">
+        <p className="text-ink-700/80">Loading order…</p>
+      </div>
+    )
+  }
 
   if (!order) {
     return (
       <div className="page-shell max-w-xl">
         <h1 className="section-title">Order not found</h1>
         <p className="section-lead">
-          This confirmation is only available right after placing an order in
-          this browser session.
+          {error ||
+            'This confirmation is available after placing an order while logged in.'}
         </p>
         <Link to="/books" className="btn-primary mt-6">
           Continue shopping
@@ -29,8 +76,8 @@ export default function OrderConfirmation() {
       </p>
       <h1 className="section-title mt-2">Thank you, {order.customer.fullName}</h1>
       <p className="section-lead">
-        Your demo order <span className="font-semibold text-ink-900">{order.id}</span>{' '}
-        was recorded locally. A confirmation email would go to{' '}
+        Your order <span className="font-semibold text-ink-900">{order.id}</span>{' '}
+        was saved to MySQL. A confirmation email would go to{' '}
         {order.customer.email}.
       </p>
 
@@ -49,7 +96,7 @@ export default function OrderConfirmation() {
           ))}
         </ul>
         <p className="mt-4 border-t border-ink-900/10 pt-4 text-base font-semibold text-ink-900">
-          Total paid (demo):{' '}
+          Total:{' '}
           <span className="text-copper-600">${order.total.toFixed(2)}</span>
         </p>
         <p className="mt-2 text-sm text-ink-700/70">

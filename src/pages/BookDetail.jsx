@@ -1,29 +1,75 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { books, getBookById } from '../data/books'
 import { useCart } from '../context/CartContext'
 import BookCover from '../components/BookCover'
 import BookCard from '../components/BookCard'
 import QuantityStepper from '../components/QuantityStepper'
+import { fetchBookById, fetchBooks } from '../api/bookstore'
 
 export default function BookDetail() {
   const { id } = useParams()
-  const book = getBookById(id)
   const { addToCart } = useCart()
+  const [book, setBook] = useState(null)
+  const [related, setRelated] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [quantity, setQuantity] = useState(1)
   const [added, setAdded] = useState(false)
 
   useEffect(() => {
+    let cancelled = false
     setQuantity(1)
     setAdded(false)
+    setLoading(true)
+    setError('')
+
+    async function load() {
+      try {
+        const data = await fetchBookById(id)
+        if (cancelled) return
+        setBook(data.book)
+        const catalog = await fetchBooks({
+          category: data.book.category,
+          sort: 'rating',
+        })
+        if (cancelled) return
+        setRelated(
+          (catalog.books || [])
+            .filter((item) => item.id !== data.book.id)
+            .slice(0, 3),
+        )
+      } catch (err) {
+        if (!cancelled) {
+          setBook(null)
+          setRelated([])
+          setError(err.message || 'Book not found.')
+        }
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+
+    load()
+    return () => {
+      cancelled = true
+    }
   }, [id])
+
+  if (loading) {
+    return (
+      <div className="page-shell">
+        <p className="text-ink-700/80">Loading book…</p>
+      </div>
+    )
+  }
 
   if (!book) {
     return (
       <div className="page-shell max-w-xl">
         <h1 className="section-title">Book not found</h1>
         <p className="section-lead">
-          That title is not in the catalog. Return to browse and pick another.
+          {error ||
+            'That title is not in the catalog. Return to browse and pick another.'}
         </p>
         <Link to="/books" className="btn-primary mt-6">
           Back to browse
@@ -31,10 +77,6 @@ export default function BookDetail() {
       </div>
     )
   }
-
-  const related = books
-    .filter((item) => item.category === book.category && item.id !== book.id)
-    .slice(0, 3)
 
   const handleAdd = () => {
     addToCart(book, quantity)

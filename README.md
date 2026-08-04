@@ -48,16 +48,19 @@ Built as a Web Advanced Phase 1 coursework project using React and Tailwind CSS.
 | `/books` | Browse, search, filter & sort |
 | `/books/:id` | Book detail (dynamic) |
 | `/cart` | Shopping cart |
-| `/checkout` | Checkout form |
+| `/checkout` | Checkout (login required) |
 | `/order-confirmation/:orderId` | Order confirmation |
+| `/login` | Log in |
+| `/signup` | Sign up |
 
 ## Tech stack
 
-- React 18 + Vite
-- React Router
-- Tailwind CSS
-- Local storage for cart persistence
-- GitHub Pages for hosting
+- React 18 + Vite (storefront)
+- Node.js + Express + MySQL (API in `server/`)
+- React Router + Tailwind CSS
+- JWT authentication (login / signup)
+- Local storage for cart; orders saved in MySQL
+- GitHub Pages for the frontend (backend deploy in Phase 2 Part 2)
 
 ## Setup instructions
 
@@ -65,15 +68,33 @@ Built as a Web Advanced Phase 1 coursework project using React and Tailwind CSS.
 
 - Node.js 18+ (Node 20 LTS recommended)
 - npm
+- MySQL (local)
 
-### Install & run
+### Backend API
 
 ```bash
+cd server
+copy .env.example .env
+# edit DB_USER / DB_PASSWORD / JWT_SECRET in server/.env
+npm install
+npm run db:init
+npm run dev
+```
+
+API runs at `http://localhost:4000`. See [`server/README.md`](server/README.md).
+
+### Frontend storefront
+
+```bash
+# from project root
+copy .env.example .env
 npm install
 npm run dev
 ```
 
 Open the URL shown in the terminal (usually `http://localhost:5173`).
+
+Routes added in Part 1: `/login`, `/signup`. Checkout requires login.
 
 ### Production build
 

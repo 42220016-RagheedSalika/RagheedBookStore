@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
-import { categories, filterBooks } from '../data/books'
+import { useEffect, useState } from 'react'
 import BookCard from '../components/BookCard'
+import { fetchBooks } from '../api/bookstore'
 
 const sortOptions = [
   { value: 'featured', label: 'Featured' },
@@ -10,15 +10,44 @@ const sortOptions = [
   { value: 'rating', label: 'Top rated' },
 ]
 
+const defaultCategories = ['All', 'Fiction', 'Technology', 'Lifestyle', 'History']
+
 export default function Books() {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('All')
   const [sort, setSort] = useState('featured')
+  const [results, setResults] = useState([])
+  const [categories, setCategories] = useState(defaultCategories)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
-  const results = useMemo(
-    () => filterBooks({ query, category, sort }),
-    [query, category, sort],
-  )
+  useEffect(() => {
+    let cancelled = false
+    const timer = window.setTimeout(async () => {
+      setLoading(true)
+      setError('')
+      try {
+        const data = await fetchBooks({ query, category, sort })
+        if (cancelled) return
+        setResults(data.books || [])
+        if (Array.isArray(data.categories) && data.categories.length) {
+          setCategories(data.categories)
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setResults([])
+          setError(err.message || 'Could not load books.')
+        }
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }, 200)
+
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [query, category, sort])
 
   return (
     <div className="page-shell">
@@ -90,9 +119,18 @@ export default function Books() {
       </div>
 
       <p className="mt-5 text-sm text-ink-700/70">
-        Showing {results.length} book{results.length === 1 ? '' : 's'}
-        {category !== 'All' ? ` in ${category}` : ''}
+        {loading
+          ? 'Loading books…'
+          : `Showing ${results.length} book${results.length === 1 ? '' : 's'}${
+              category !== 'All' ? ` in ${category}` : ''
+            }`}
       </p>
+
+      {error && (
+        <p className="mt-4 text-sm font-medium text-copper-600" role="alert">
+          {error} Make sure the API is running on the configured VITE_API_URL.
+        </p>
+      )}
 
       <ul className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
         {results.map((book) => (
@@ -102,7 +140,7 @@ export default function Books() {
         ))}
       </ul>
 
-      {results.length === 0 && (
+      {!loading && !error && results.length === 0 && (
         <p className="mt-10 text-ink-700/70">
           No books matched your filters. Try another search or category.
         </p>

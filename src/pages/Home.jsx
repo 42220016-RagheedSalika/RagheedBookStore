@@ -1,13 +1,36 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { books } from '../data/books'
 import BookCover from '../components/BookCover'
 import BookCard from '../components/BookCard'
+import { fetchBooks } from '../api/bookstore'
 
 export default function Home() {
-  const featured = books.filter((book) => book.inStock).slice(0, 3)
-  const bestsellers = [...books]
-    .sort((a, b) => b.rating - a.rating)
-    .slice(0, 3)
+  const [featured, setFeatured] = useState([])
+  const [bestsellers, setBestsellers] = useState([])
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function load() {
+      try {
+        const data = await fetchBooks({ sort: 'featured' })
+        if (cancelled) return
+        const books = data.books || []
+        setFeatured(books.filter((book) => book.inStock).slice(0, 3))
+        setBestsellers(
+          [...books].sort((a, b) => b.rating - a.rating).slice(0, 3),
+        )
+      } catch (err) {
+        if (!cancelled) setError(err.message || 'Could not load books.')
+      }
+    }
+
+    load()
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   return (
     <div>
@@ -21,8 +44,8 @@ export default function Home() {
               Find your next chapter — browse, search, and buy books online.
             </h1>
             <p className="mt-4 max-w-lg text-base text-ink-700/75">
-              Search the catalog, filter by category, manage your cart, and
-              complete a demo checkout in minutes.
+              Search the catalog, create an account, manage your cart, and place
+              orders through the Node.js API.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/books" className="btn-primary">
@@ -32,6 +55,11 @@ export default function Home() {
                 View cart
               </Link>
             </div>
+            {error && (
+              <p className="mt-4 text-sm font-medium text-copper-600" role="alert">
+                {error}
+              </p>
+            )}
           </div>
 
           <div className="relative mx-auto grid w-full max-w-md grid-cols-3 gap-3 sm:gap-4">
