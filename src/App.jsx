@@ -14,6 +14,8 @@ import Checkout from './pages/Checkout'
 import OrderConfirmation from './pages/OrderConfirmation'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
+import Admin from './pages/Admin'
+import RequireAdmin from './components/RequireAdmin'
 
 export default function App() {
   return (
@@ -43,6 +45,14 @@ export default function App() {
               />
               <Route path="login" element={<Login />} />
               <Route path="signup" element={<Signup />} />
+              <Route
+                path="admin"
+                element={
+                  <RequireAdmin>
+                    <Admin />
+                  </RequireAdmin>
+                }
+              />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>

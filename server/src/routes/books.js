@@ -2,7 +2,7 @@ import { Router } from 'express'
 import { body, param, query } from 'express-validator'
 import pool from '../db.js'
 import { asyncHandler, mapBook } from '../utils.js'
-import { requireAuth, validate } from '../middleware/auth.js'
+import { requireAuth, requireAdmin, validate } from '../middleware/auth.js'
 
 const router = Router()
 
@@ -96,6 +96,7 @@ router.get(
 router.post(
   '/',
   requireAuth,
+  requireAdmin,
   body('id')
     .optional()
     .trim()
@@ -147,6 +148,7 @@ router.post(
 router.put(
   '/:id',
   requireAuth,
+  requireAdmin,
   param('id').trim().notEmpty(),
   ...bookBody,
   validate,
@@ -196,6 +198,7 @@ router.put(
 router.delete(
   '/:id',
   requireAuth,
+  requireAdmin,
   param('id').trim().notEmpty(),
   validate,
   asyncHandler(async (req, res) => {

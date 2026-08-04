@@ -2,13 +2,14 @@ import { Router } from 'express'
 import { body, param } from 'express-validator'
 import pool from '../db.js'
 import { asyncHandler, calcTotals } from '../utils.js'
-import { requireAuth, validate } from '../middleware/auth.js'
+import { requireAuth, requireAdmin, validate } from '../middleware/auth.js'
 
 const router = Router()
 
 function mapOrder(row, items = []) {
   return {
     id: row.id,
+    userId: row.user_id != null ? Number(row.user_id) : undefined,
     createdAt: row.created_at,
     customer: {
       fullName: row.full_name,
@@ -140,6 +141,23 @@ router.post(
     } finally {
       connection.release()
     }
+  }),
+)
+
+router.get(
+  '/',
+  requireAuth,
+  requireAdmin,
+  asyncHandler(async (_req, res) => {
+    const [rows] = await pool.query(
+      'SELECT * FROM orders ORDER BY created_at DESC',
+    )
+    const orders = []
+    for (const row of rows) {
+      const items = await loadOrderItems(row.id)
+      orders.push(mapOrder(row, items))
+    }
+    return res.json({ orders })
   }),
 )
 

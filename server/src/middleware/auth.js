@@ -23,6 +23,13 @@ export function requireAuth(req, res, next) {
   }
 }
 
+export function requireAdmin(req, res, next) {
+  if (!req.user || req.user.role !== 'admin') {
+    return res.status(403).json({ error: 'Admin access required.' })
+  }
+  return next()
+}
+
 export function optionalAuth(req, _res, next) {
   const header = req.headers.authorization || ''
   const [scheme, token] = header.split(' ')

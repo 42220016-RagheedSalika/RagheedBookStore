@@ -4,6 +4,7 @@ import dotenv from 'dotenv'
 import authRoutes from './routes/auth.js'
 import bookRoutes from './routes/books.js'
 import orderRoutes from './routes/orders.js'
+import adminRoutes from './routes/admin.js'
 import pool from './db.js'
 
 dotenv.config()
@@ -35,6 +36,7 @@ app.get('/api/health', async (_req, res) => {
 app.use('/api/auth', authRoutes)
 app.use('/api/books', bookRoutes)
 app.use('/api/orders', orderRoutes)
+app.use('/api/admin', adminRoutes)
 
 app.use((err, _req, res, _next) => {
   console.error(err)

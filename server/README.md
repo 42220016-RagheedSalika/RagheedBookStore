@@ -1,6 +1,6 @@
-# RagheedBookStore API (Phase 2 — Part 1)
+# RagheedBookStore API (Phase 2)
 
-Node.js + Express + MySQL backend for authentication, book CRUD, and orders.
+Node.js + Express + MySQL backend for authentication, book CRUD, orders, and admin tools.
 
 ## Prerequisites
 
@@ -22,11 +22,16 @@ copy .env.example .env
 npm install
 ```
 
-3. Create tables and seed the catalog:
+3. Create tables, seed the catalog, and create the admin user:
 
 ```bash
 npm run db:init
 ```
+
+Default admin (change in `.env` before init if you want):
+
+- Email: `admin@ragheedbookstore.com`
+- Password: `Admin123!`
 
 4. Start the API (default port `4000`):
 
@@ -45,10 +50,17 @@ Health check: `GET http://localhost:4000/api/health`
 | GET | `/api/auth/me` | Yes | Current user |
 | GET | `/api/books` | No | List/filter books |
 | GET | `/api/books/:id` | No | Book detail |
-| POST/PUT/DELETE | `/api/books` | Yes | Book CRUD (admin UI in Part 2) |
+| POST/PUT/DELETE | `/api/books` | Admin | Book CRUD |
 | POST | `/api/orders` | Yes | Place order |
+| GET | `/api/orders` | Admin | All orders |
 | GET | `/api/orders/mine` | Yes | My orders |
-| GET | `/api/orders/:id` | Yes | Order detail (owner) |
+| GET | `/api/orders/:id` | Yes | Order detail (owner/admin) |
+| GET | `/api/admin/stats` | Admin | Dashboard counts |
+| GET | `/api/admin/users` | Admin | User list |
+
+## Deploy
+
+See [`DEPLOY.md`](DEPLOY.md) for Railway / Render + MySQL steps.
 
 ## Frontend
 
@@ -58,4 +70,4 @@ In the project root, copy `.env.example` to `.env` with:
 VITE_API_URL=http://localhost:4000
 ```
 
-Then run `npm run dev` for the React storefront.
+Then run `npm run dev` for the React storefront. Open `/admin` while logged in as admin.

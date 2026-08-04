@@ -12,7 +12,7 @@ const links = [
 
 export default function Navbar() {
   const { itemCount } = useCart()
-  const { user, isAuthenticated, logout } = useAuth()
+  const { user, isAuthenticated, isAdmin, logout } = useAuth()
 
   return (
     <header className="sticky top-0 z-40 border-b border-ink-900/10 bg-mist-50/90 backdrop-blur-md">
@@ -46,6 +46,20 @@ export default function Navbar() {
               {link.label}
             </NavLink>
           ))}
+          {isAdmin && (
+            <NavLink
+              to="/admin"
+              className={({ isActive }) =>
+                `rounded-md px-3 py-2 text-sm font-medium transition ${
+                  isActive
+                    ? 'bg-sage-100 text-sage-700'
+                    : 'text-ink-700 hover:bg-ink-900/5 hover:text-ink-900'
+                }`
+              }
+            >
+              Admin
+            </NavLink>
+          )}
         </nav>
 
         <div className="flex items-center gap-2">
@@ -100,6 +114,20 @@ export default function Navbar() {
             {link.label}
           </NavLink>
         ))}
+        {isAdmin && (
+          <NavLink
+            to="/admin"
+            className={({ isActive }) =>
+              `whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium ${
+                isActive
+                  ? 'bg-sage-100 text-sage-700'
+                  : 'text-ink-700 hover:bg-ink-900/5'
+              }`
+            }
+          >
+            Admin
+          </NavLink>
+        )}
       </nav>
     </header>
   )

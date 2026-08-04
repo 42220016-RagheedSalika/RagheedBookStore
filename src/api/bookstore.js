@@ -23,3 +23,36 @@ export async function createOrder({ customer, items }) {
 export async function fetchOrderById(id) {
   return apiRequest(`/api/orders/${encodeURIComponent(id)}`)
 }
+
+export async function fetchAllOrders() {
+  return apiRequest('/api/orders')
+}
+
+export async function createBook(book) {
+  return apiRequest('/api/books', {
+    method: 'POST',
+    body: JSON.stringify(book),
+  })
+}
+
+export async function updateBook(id, book) {
+  return apiRequest(`/api/books/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    body: JSON.stringify(book),
+  })
+}
+
+export async function deleteBook(id) {
+  return apiRequest(`/api/books/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  })
+}
+
+export async function fetchAdminStats() {
+  return apiRequest('/api/admin/stats')
+}
+
+export async function fetchAdminUsers() {
+  return apiRequest('/api/admin/users')
+}
+
