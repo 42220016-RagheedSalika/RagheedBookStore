@@ -129,12 +129,19 @@ npm run preview
 
 ### Frontend — GitHub Pages
 
-Deploys automatically with GitHub Actions on every push to `main`.
+The site is built with Vite (`npm run build:pages`) and published to the **`gh-pages`** branch (not the source `main` files).
 
-1. Repo **Settings → Pages → Source: GitHub Actions**
-2. Add a repository secret **`VITE_API_URL`** = your live API base URL (e.g. `https://your-api.up.railway.app`)
-3. Push to `main`
-4. Site: https://42220016-RagheedSalika.github.io/RagheedBookStore/
+**One-time setup on GitHub:**
+
+1. Open the repo → **Settings** → **Pages**
+2. Under **Build and deployment** → **Source**, choose **Deploy from a branch**
+3. Branch: **`gh-pages`** / folder: **`/` (root)** → Save
+
+Each push to `main` runs `.github/workflows/deploy.yml`, which builds the app and updates `gh-pages`.
+
+Optional: add repository secret **`VITE_API_URL`** = your live API base URL (e.g. `https://your-api.up.railway.app`).
+
+Site: https://42220016-RagheedSalika.github.io/RagheedBookStore/
 
 ### Backend — Railway or Render
 
